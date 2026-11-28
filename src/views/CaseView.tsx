@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import {
   CASES, CATEGORIES, NOW, SOURCES, SOURCE_HEALTH, THRESHOLDS, bandOf, bandRule, categoryName, fmtDateTime, fmtDur, fmtMoney, fmtTime, sourceName, sourceShort,
-  type Category, type FraudCase, type Finding, type Outcome, type SourceId,
+  type Category, type FraudCase, type Finding, type Outcome, type SourceId, type Band,
 } from '../data'
-import { RiskGauge, bandText, bandVar } from '../components/charts'
+import { bandText, bandVar } from '../components/charts'
 import { Switch } from '../components/Filters'
 import { InfoTip } from '../components/InfoTip'
 import { RiskThresholds } from '../components/RiskThresholds'
@@ -145,6 +145,13 @@ function CaseBody({ c, onBack }: { c: FraudCase; onBack: () => void }) {
             {lowConf && !showLowConf
               ? <p className="small">The model isn't confident about this case, so the summary is hidden. Check the evidence first. <button className="slds-button" onClick={() => setShowLowConf(true)}>Show summary anyway</button></p>
               : <p>{c.glance}</p>}
+            <div className="fs-glance-foot">
+              <p className="disclaimer small">
+                <Icon name="sparkle" size={12} /> Written by AI from {usedSources.size} of {SOURCES.length} systems · model confidence {Math.round(confidence * 100)}%{lowConf ? ' (low)' : ''}. Check the evidence before you decide.
+                {feedback && <span className="fb-note"> {feedback === 'correct' ? 'You rated this summary helpful.' : 'You flagged this summary for review.'}</span>}
+              </p>
+              <FeedbackGroup copyText={c.glance} onRated={rt => setFeedback(rt === 'up' ? 'correct' : 'incorrect')} />
+            </div>
           </div>
         </AgenticCard>
       )}
@@ -234,23 +241,20 @@ function CaseBody({ c, onBack }: { c: FraudCase; onBack: () => void }) {
             )}
           </section>
 
-          {/* ---- AI summary ---- */}
-          <AgenticCard>
+          {/* ---- Risk score: from the fraud scoring system, not the AI ---- */}
+          <section className="slds-card card fs-score-card">
             <header className="card-h">
-              <div className="agentic-head">
-                <AgenticIcon />
-                <div>
-                <h2>Fraud summary <span className="ai-label">AI summary</span></h2>
-                <p className="sub">Compiled from {usedSources.size} of {SOURCES.length} sources at {fmtTime(c.events[3]?.at ?? c.createdAt)} UTC · model confidence {Math.round(confidence * 100)}%{lowConf ? ' (low)' : ''}</p>
-                </div>
+              <div>
+                <h2>Risk score <span className="slds-badge slds-badge_lightest tag">Fraud scoring system</span></h2>
+                <p className="sub">Scored at {fmtTime(c.events[3]?.at ?? c.createdAt)} UTC from {c.factors.length} risk factors across {usedSources.size} systems</p>
               </div>
               <button className={`slds-button slds-button_neutral ${editing ? 'slds-is-selected' : ''}`} aria-pressed={editing} onClick={() => setEditing(e => !e)}>{editing ? 'Done adjusting' : 'Adjust score'}</button>
             </header>
 
-            {aiDown && <ScopedNotification variant="warning">The AI's written summary is unavailable. The score and risk factors below come from the fraud scoring system, not the AI, so they're still reliable.</ScopedNotification>}
+            {aiDown && <ScopedNotification variant="warning">The AI's written summary is unavailable. This score and its risk factors come from the fraud scoring system, not the AI, so they're still reliable.</ScopedNotification>}
             {editing && (
               <ScopedNotification variant="info">
-                <b>Adjusting the score.</b> Untick a factor you've checked and found doesn't apply, and the score updates. The AI's text isn't edited; to correct it, use 👎 below. Excluded factors are saved with your decision.
+                <b>Adjusting the score.</b> Untick a factor you've checked and found doesn't apply, and the score updates. The AI's text isn't edited; to correct it, use 👎 on the AI summary. Excluded factors are saved with your decision.
               </ScopedNotification>
             )}
             {adjBand !== c.band && (
@@ -269,13 +273,9 @@ function CaseBody({ c, onBack }: { c: FraudCase; onBack: () => void }) {
               </ScopedNotification>
             )}
 
-            <div className="summary">
-              <div className="summary-score">
-                <RiskGauge score={adjScore} band={adjBand} />
-                <span className={`slds-badge pill pill-${adjBand} lg`}>{adjBand === 'high' ? 'High risk' : adjBand === 'medium' ? 'Medium risk' : 'Low risk'}</span>
-                {adjScore !== c.score && <span className="muted small">Model score {c.score}, adjusted by you (−{c.score - adjScore})</span>}
-              </div>
-              <div className="summary-body">
+            <ScoreBar score={adjScore} band={adjBand} modelScore={c.score} />
+            <p className="muted small fs-score-sum">How it adds up: baseline {base} + {c.factors.filter(f => !excluded.has(f.label)).length} factors (+{adjScore - base}) = <b className="num">{adjScore}</b></p>
+              <div className="summary-body fs-score-factors">
                 <p className="lede">
                   {factorsShown.length} of {c.factors.length} factors shown.
                   {excluded.size > 0 && ` ${excluded.size} excluded from the score.`}
@@ -302,31 +302,12 @@ function CaseBody({ c, onBack }: { c: FraudCase; onBack: () => void }) {
                   {!factorsShown.length && <li className="muted small">No factors for this filter.</li>}
                 </ul>
               </div>
-            </div>
 
-            <div className="waterfall" aria-label="How the score is built">
-              <div className="kpi-label">How the score is built</div>
-              <div className="wf-bar">
-                <span style={{ width: `${base}%`, background: 'var(--track-strong)' }} title={`Baseline ${base}`} />
-                {c.factors.filter(f => !excluded.has(f.label)).map(f => (
-                  <span key={f.label} style={{ width: `${f.points}%`, background: bandVar(adjBand), opacity: filtering && !factorsShown.includes(f) ? 0.3 : 1 }} title={`${f.label} +${f.points}`} />
-                ))}
-                <i style={{ left: '40%' }} /><i style={{ left: '70%' }} /><i className="auto" style={{ left: `${THRESHOLDS.autoDecline}%` }} />
-              </div>
-              <div className="wf-scale num"><span>0</span><span style={{ left: '40%' }}>40</span><span style={{ left: '70%' }}>70</span><span className="auto" style={{ left: `${THRESHOLDS.autoDecline}%` }}>85 auto-decline</span><span>100</span></div>
-              <p className="muted small">Baseline {base} for every case, plus the points from each factor.</p>
+            <details className="fs-thr-details">
+              <summary className="slds-text-link small">Thresholds, SLA and recommendation for every band</summary>
               <RiskThresholds current={adjBand} />
-            </div>
-
-            <footer className="agentic-foot">
-              <p className="disclaimer small">
-                <Icon name="sparkle" size={12} /> Generated by AI from {usedSources.size} data sources. Check important details in Source evidence before you decide.
-                {feedback && <span className="fb-note"> {feedback === 'correct' ? 'You rated this summary helpful.' : 'You flagged this summary for review.'}</span>}
-              </p>
-              <FeedbackGroup copyText={[c.glance, '', ...c.factors.map(f => `${f.label}: ${f.detail}`)].join('\n')}
-                onRated={rt => setFeedback(rt === 'up' ? 'correct' : 'incorrect')} />
-            </footer>
-          </AgenticCard>
+            </details>
+          </section>
 
           {/* ---- Findings ---- */}
           <section className="slds-card card">
@@ -606,6 +587,33 @@ function Snapshot({ text }: { text: string }) {
       {text.split('\n').map((line, i) => line.startsWith('[AI] ')
         ? <div key={i}><span className="ai-label">AI</span>{line.slice(5)}</div>
         : <div key={i}>{line || '\u00a0'}</div>)}
+    </div>
+  )
+}
+
+// Score and thresholds in one bar: the bands set the recommendation and SLA, so show them together.
+function ScoreBar({ score, band, modelScore }: { score: number; band: Band; modelScore: number }) {
+  const rule = bandRule(band)
+  return (
+    <div className="fs-score">
+      <div className="fs-score-top">
+        <span className="fs-score-num num" style={{ color: bandText(band) }}>{score}<span className="fs-score-of">/100</span></span>
+        <span className={`slds-badge pill pill-${band} lg`}>{rule.label} risk</span>
+        <span className="fs-score-rec">Recommended: <b style={{ color: bandText(band) }}>{rule.recommendation}</b> · SLA {rule.slaHours}h</span>
+        {score !== modelScore && <span className="muted small">Model score {modelScore}, adjusted by you (−{modelScore - score})</span>}
+      </div>
+      <div className="fs-zones" role="img" aria-label={`Score ${score} of 100, in the ${rule.label} band. Auto-decline at ${THRESHOLDS.autoDecline} and above.`}>
+        {THRESHOLDS.bands.map(r => <span key={r.band} className={`fs-zone z-${r.band} ${r.band === band ? 'is-current' : ''}`} style={{ left: `${r.min}%`, width: `${r.max - r.min + 1}%` }} />)}
+        <i className="fs-auto" style={{ left: `${THRESHOLDS.autoDecline}%` }} />
+        <span className="fs-marker" style={{ left: `${score}%` }}><span>{score}</span></span>
+      </div>
+      <div className="fs-zone-labels small">
+        {THRESHOLDS.bands.slice().reverse().map(r => (
+          <span key={r.band} className={r.band === band ? 'is-current' : ''} style={{ left: `${r.min}%`, color: r.band === band ? bandText(r.band) : undefined }}>
+            <b>{r.label}</b> {r.min}–{r.max} · {r.recommendation}{r.band === 'high' ? ` · auto-decline ${THRESHOLDS.autoDecline}+` : ''}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
