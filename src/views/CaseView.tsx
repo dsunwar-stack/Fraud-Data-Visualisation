@@ -273,7 +273,7 @@ function CaseBody({ c, onBack }: { c: FraudCase; onBack: () => void }) {
               </ScopedNotification>
             )}
 
-            <ScoreBar score={adjScore} band={adjBand} modelScore={c.score} />
+            {variant === 'B' ? <ScoreDial score={adjScore} band={adjBand} modelScore={c.score} /> : <ScoreThresholdBar score={adjScore} band={adjBand} modelScore={c.score} />}
             <p className="muted small fs-score-sum">How it adds up: baseline {base} + {c.factors.filter(f => !excluded.has(f.label)).length} factors (+{adjScore - base}) = <b className="num">{adjScore}</b></p>
               <div className="summary-body fs-score-factors">
                 <p className="lede">
@@ -591,9 +591,9 @@ function Snapshot({ text }: { text: string }) {
   )
 }
 
-// Score and thresholds in one dial, like a credit score: the zones are the risk bands, so the dial
+// Layout B: score and thresholds in one dial, like a credit score: the zones are the risk bands, so the dial
 // shows the score, its band and how close it is to the next line (and to auto-decline) at a glance.
-function ScoreBar({ score, band, modelScore }: { score: number; band: Band; modelScore: number }) {
+function ScoreDial({ score, band, modelScore }: { score: number; band: Band; modelScore: number }) {
   const rule = bandRule(band)
   const W = 260, cx = 130, cy = 132, r = 104
   const pt = (v: number, rr = r) => { const t = Math.PI * (1 - v / 100); return [cx + rr * Math.cos(t), cy - rr * Math.sin(t)] as const }
@@ -631,6 +631,33 @@ function ScoreBar({ score, band, modelScore }: { score: number; band: Band; mode
             </li>
           ))}
         </ul>
+      </div>
+    </div>
+  )
+}
+
+// Layout A: score and thresholds in one flat bar: the bands set the recommendation and SLA, so show them together.
+function ScoreThresholdBar({ score, band, modelScore }: { score: number; band: Band; modelScore: number }) {
+  const rule = bandRule(band)
+  return (
+    <div className="fs-score-flat">
+      <div className="fs-score-top">
+        <span className="fs-score-num num" style={{ color: bandText(band) }}>{score}<span className="fs-score-of">/100</span></span>
+        <span className={`slds-badge pill pill-${band} lg`}>{rule.label} risk</span>
+        <span className="fs-score-rec">Recommended: <b style={{ color: bandText(band) }}>{rule.recommendation}</b> · SLA {rule.slaHours}h</span>
+        {score !== modelScore && <span className="muted small">Model score {modelScore}, adjusted by you (−{modelScore - score})</span>}
+      </div>
+      <div className="fs-zones" role="img" aria-label={`Score ${score} of 100, in the ${rule.label} band. Auto-decline at ${THRESHOLDS.autoDecline} and above.`}>
+        {THRESHOLDS.bands.map(r => <span key={r.band} className={`fs-zone z-${r.band} ${r.band === band ? 'is-current' : ''}`} style={{ left: `${r.min}%`, width: `${r.max - r.min + 1}%` }} />)}
+        <i className="fs-auto" style={{ left: `${THRESHOLDS.autoDecline}%` }} />
+        <span className="fs-marker" style={{ left: `${score}%` }}><span>{score}</span></span>
+      </div>
+      <div className="fs-zone-labels small">
+        {THRESHOLDS.bands.slice().reverse().map(r => (
+          <span key={r.band} className={r.band === band ? 'is-current' : ''} style={{ left: `${r.min}%`, color: r.band === band ? bandText(r.band) : undefined }}>
+            <b>{r.label}</b> {r.min}–{r.max} · {r.recommendation}{r.band === 'high' ? ` · auto-decline ${THRESHOLDS.autoDecline}+` : ''}
+          </span>
+        ))}
       </div>
     </div>
   )

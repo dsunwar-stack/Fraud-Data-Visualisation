@@ -656,7 +656,9 @@ Also fixed: on Observability, the **suggested owner's reason** ("Suggested: Paym
 | The sum left to the reader | **"How it adds up: baseline 4 + 5 factors (+82) = 86"** |
 | Thresholds table always open | One click away: "Thresholds, SLA and recommendation for every band" |
 
-A first try used a flat bar; feedback ("I thought we had a risk score like a credit score, the half circle") brought the dial back, now with the thresholds built in.
+A first try used a flat bar; feedback ("I thought we had a risk score like a credit score, the half circle") brought the dial back, now with the thresholds built in. Then: "Can I have both, so I can decide which is better?" So **layout A (Current) shows the flat threshold bar and layout B (Integrated) the dial**. Both use the same colours as the rest of the app: data-viz colours for fills, risk text colours for words.
+
+![Layout A: threshold bar](round-29-risk-score-a-bar.png)
 
 **Adjust score still works** (the name from round 17, not "Edit"): untick a factor and the score, band, recommendation, SLA, marker and the sum all update, with "Model score 86, adjusted by you (−34)".
 
