@@ -943,25 +943,20 @@ ul.ds-principles { list-style: disc; }
 .fs-ev-x { font-weight: var(--slds-g-font-weight-7, 700); white-space: nowrap; }
 .fs-trend-gap { fill: var(--risk-high); font-weight: var(--slds-g-font-weight-6, 600); }
 
-/* Round 29: Risk score card. The score and its thresholds in one bar; the AI's labels live on the AI summary. */
-.fs-score { margin: var(--slds-g-spacing-2) 0 var(--slds-g-spacing-3); }
-.fs-score-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 8px; }
-.fs-score-num { font-size: 2.5rem; font-weight: var(--slds-g-font-weight-7, 700); line-height: 1; }
-.fs-score-of { font-size: 1rem; font-weight: 400; color: var(--muted); margin-left: 2px; }
-.fs-score-rec { font-size: 0.9375rem; color: var(--heading); }
-.fs-zones { position: relative; height: 16px; margin-top: 26px; }
-.fs-zone { position: absolute; top: 0; bottom: 0; opacity: .7; }
-.fs-zone.z-low { background: var(--risk-low-soft); border-radius: 8px 0 0 8px; }
-.fs-zone.z-medium { background: var(--risk-medium-soft); }
-.fs-zone.z-high { background: var(--risk-high-soft); border-radius: 0 8px 8px 0; }
-.fs-zone.is-current { opacity: 1; }
-.fs-zone.z-low.is-current { background: var(--risk-low); } .fs-zone.z-medium.is-current { background: var(--risk-medium); } .fs-zone.z-high.is-current { background: var(--risk-high); }
-.fs-auto { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--heading); }
-.fs-marker { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 3px solid var(--heading); }
-.fs-marker span { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); background: var(--heading); color: var(--surface); font-size: 0.75rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
-.fs-zone-labels { position: relative; height: 20px; margin-top: 8px; color: var(--muted); }
-.fs-zone-labels span { position: absolute; white-space: nowrap; }
-.fs-zone-labels b { font-weight: var(--slds-g-font-weight-6, 600); }
+/* Round 29: Risk score card. A credit-score style dial whose zones are the risk bands; the AI's labels live on the AI summary. */
+.fs-score { display: flex; align-items: center; flex-wrap: wrap; gap: var(--slds-g-spacing-3) var(--slds-g-spacing-5); margin: var(--slds-g-spacing-2) 0 var(--slds-g-spacing-2); }
+.fs-dial { position: relative; width: 260px; height: 150px; flex: none; }
+.fs-dial svg { display: block; overflow: visible; }
+.fs-dial-tick { font-size: 11px; font-weight: 600; fill: var(--heading); }
+.fs-dial-label { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.fs-score-num { font-size: 2.75rem; font-weight: var(--slds-g-font-weight-7, 700); }
+.fs-score-of { font-size: 0.8125rem; color: var(--muted); margin-top: 4px; }
+.fs-score-info { flex: 1 1 260px; display: grid; gap: 8px; justify-items: start; }
+.fs-score-rec { margin: 0; font-size: 1rem; color: var(--heading); }
+.fs-band-key { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; color: var(--muted); }
+.fs-band-key li { display: flex; align-items: center; gap: 8px; }
+.fs-band-key i { width: 18px; height: 8px; border-radius: 4px; flex: none; }
+.fs-band-key b { font-weight: var(--slds-g-font-weight-6, 600); }
 .fs-score-sum { margin: var(--slds-g-spacing-2) 0 var(--slds-g-spacing-3); }
 .fs-score-factors { margin-top: var(--slds-g-spacing-2); }
 .fs-thr-details { margin-top: var(--slds-g-spacing-3); border-top: 1px solid var(--border); padding-top: var(--slds-g-spacing-2); }

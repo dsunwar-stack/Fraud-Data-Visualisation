@@ -38,7 +38,7 @@ All data is synthetic. Feedback is from the product designer reviewing the dashb
 | [26](#round-26-explain-every-number) | "Maybe have an info icon to explain what they mean?" (metric tiles) | An ⓘ on every tile on Overview and Observability: what it counts and why it matters | [`round-26`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-26) |
 | [27](#round-27-edge-cases-and-failures) | "What if the graph or the AI fails?" … "Edge cases" | AI unavailable, low-confidence summary, borderline score, someone else viewing, capacity warning on bulk assign; demo switches | [`round-27`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-27) |
 | [28](#round-28-compared-with-usual-so-nobody-does-the-maths) | "Calculation should be there, right?" … "Build 1–4 in layout B" | Compared-with-usual column ("23× usual"), why each row is flagged, biggest changes first, blanks explained | [`round-28`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-28) |
-| [29](#round-29-the-score-and-its-thresholds-in-one-place) | "This needs improvement… the 0 value, don't know what that is" … "threshold, and what the AI shows" | Risk score card: score + thresholds in one bar, how it adds up, thresholds table one click away; AI labels, confidence and feedback moved to the AI summary | [`round-29`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-29) |
+| [29](#round-29-the-score-and-its-thresholds-in-one-place) | "This needs improvement… the 0 value, don't know what that is" … "threshold, and what the AI shows" | Risk score card: credit-score style dial with the thresholds as its zones, how it adds up, thresholds table one click away; AI labels, confidence and feedback moved to the AI summary | [`round-29`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-29) |
 
 To run any round locally:
 
@@ -652,9 +652,11 @@ Also fixed: on Observability, the **suggested owner's reason** ("Suggested: Paym
 | Before | After |
 |---|---|
 | "Fraud summary · AI summary", with model confidence, on a card whose score and factors come from the fraud scoring system | **"Risk score · Fraud scoring system"**. The AI badge, model confidence, disclaimer and 👍👎 now sit on the AI's written summary ("At a glance"), where they apply |
-| A gauge, a "How the score is built" bar with a bare **0**, 40, 70, 85, 100 scale and "Baseline 4", and a thresholds table: the score three times | **One bar**: Low · Medium · High zones with their range and recommendation, the current band filled, a marker at the score and a dashed auto-decline line at 85 |
+| A gauge, a "How the score is built" bar with a bare **0**, 40, 70, 85, 100 scale and "Baseline 4", and a thresholds table: the score three times | **One credit-score style dial** whose zones are the bands (Low · Medium · High), the current band filled, a marker at the score and a tick at 85 for auto-decline, with a key: range · recommendation |
 | The sum left to the reader | **"How it adds up: baseline 4 + 5 factors (+82) = 86"** |
 | Thresholds table always open | One click away: "Thresholds, SLA and recommendation for every band" |
+
+A first try used a flat bar; feedback ("I thought we had a risk score like a credit score, the half circle") brought the dial back, now with the thresholds built in.
 
 **Adjust score still works** (the name from round 17, not "Edit"): untick a factor and the score, band, recommendation, SLA, marker and the sum all update, with "Model score 86, adjusted by you (−34)".
 

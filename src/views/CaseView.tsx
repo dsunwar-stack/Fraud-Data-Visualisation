@@ -591,28 +591,46 @@ function Snapshot({ text }: { text: string }) {
   )
 }
 
-// Score and thresholds in one bar: the bands set the recommendation and SLA, so show them together.
+// Score and thresholds in one dial, like a credit score: the zones are the risk bands, so the dial
+// shows the score, its band and how close it is to the next line (and to auto-decline) at a glance.
 function ScoreBar({ score, band, modelScore }: { score: number; band: Band; modelScore: number }) {
   const rule = bandRule(band)
+  const W = 260, cx = 130, cy = 132, r = 104
+  const pt = (v: number, rr = r) => { const t = Math.PI * (1 - v / 100); return [cx + rr * Math.cos(t), cy - rr * Math.sin(t)] as const }
+  const arc = (a: number, b: number) => { const [x1, y1] = pt(a), [x2, y2] = pt(b); return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}` }
+  const bands = THRESHOLDS.bands.slice().sort((x, y) => x.min - y.min)
+  const [mx, my] = pt(score)
+  const [ax1, ay1] = pt(THRESHOLDS.autoDecline, r - 16), [ax2, ay2] = pt(THRESHOLDS.autoDecline, r + 16), [alx, aly] = pt(THRESHOLDS.autoDecline, r + 30)
   return (
     <div className="fs-score">
-      <div className="fs-score-top">
-        <span className="fs-score-num num" style={{ color: bandText(band) }}>{score}<span className="fs-score-of">/100</span></span>
+      <div className="fs-dial">
+        <svg width={W} height={150} viewBox={`0 0 ${W} 150`} role="img" aria-label={`Risk score ${score} of 100, ${rule.label} band. Auto-decline at ${THRESHOLDS.autoDecline} and above.`}>
+          {bands.map((b, i) => {
+            const end = i < bands.length - 1 ? bands[i + 1].min : 100
+            return <path key={b.band} d={arc(b.min + (i ? 0.8 : 0), end - (i < bands.length - 1 ? 0.8 : 0))} fill="none" strokeWidth={18} strokeLinecap="butt"
+              stroke={b.band === band ? bandVar(b.band) : `var(--risk-${b.band}-soft)`} />
+          })}
+          <line x1={ax1} y1={ay1} x2={ax2} y2={ay2} stroke="var(--heading)" strokeWidth={2.5} />
+          <text x={alx} y={aly} textAnchor="middle" className="fs-dial-tick">{THRESHOLDS.autoDecline}</text>
+          <circle cx={mx} cy={my} r={11} fill="var(--heading)" stroke="var(--surface)" strokeWidth={3} />
+        </svg>
+        <div className="fs-dial-label">
+          <span className="fs-score-num num" style={{ color: bandText(band) }}>{score}</span>
+          <span className="fs-score-of">of 100</span>
+        </div>
+      </div>
+      <div className="fs-score-info">
         <span className={`slds-badge pill pill-${band} lg`}>{rule.label} risk</span>
-        <span className="fs-score-rec">Recommended: <b style={{ color: bandText(band) }}>{rule.recommendation}</b> · SLA {rule.slaHours}h</span>
-        {score !== modelScore && <span className="muted small">Model score {modelScore}, adjusted by you (−{modelScore - score})</span>}
-      </div>
-      <div className="fs-zones" role="img" aria-label={`Score ${score} of 100, in the ${rule.label} band. Auto-decline at ${THRESHOLDS.autoDecline} and above.`}>
-        {THRESHOLDS.bands.map(r => <span key={r.band} className={`fs-zone z-${r.band} ${r.band === band ? 'is-current' : ''}`} style={{ left: `${r.min}%`, width: `${r.max - r.min + 1}%` }} />)}
-        <i className="fs-auto" style={{ left: `${THRESHOLDS.autoDecline}%` }} />
-        <span className="fs-marker" style={{ left: `${score}%` }}><span>{score}</span></span>
-      </div>
-      <div className="fs-zone-labels small">
-        {THRESHOLDS.bands.slice().reverse().map(r => (
-          <span key={r.band} className={r.band === band ? 'is-current' : ''} style={{ left: `${r.min}%`, color: r.band === band ? bandText(r.band) : undefined }}>
-            <b>{r.label}</b> {r.min}–{r.max} · {r.recommendation}{r.band === 'high' ? ` · auto-decline ${THRESHOLDS.autoDecline}+` : ''}
-          </span>
-        ))}
+        <p className="fs-score-rec">Recommended: <b style={{ color: bandText(band) }}>{rule.recommendation}</b> · SLA {rule.slaHours}h</p>
+        {score !== modelScore && <p className="muted small">Model score {modelScore}, adjusted by you (−{modelScore - score})</p>}
+        <ul className="fs-band-key small">
+          {bands.map(b => (
+            <li key={b.band} className={b.band === band ? 'is-current' : ''} style={{ color: b.band === band ? bandText(b.band) : undefined }}>
+              <i style={{ background: b.band === band ? bandVar(b.band) : `var(--risk-${b.band}-soft)` }} />
+              <b>{b.label}</b> {b.min}–{b.max} · {b.recommendation}{b.band === 'high' ? ` · auto-decline ${THRESHOLDS.autoDecline}+` : ''}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   )
