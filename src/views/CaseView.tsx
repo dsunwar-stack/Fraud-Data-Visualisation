@@ -150,7 +150,7 @@ function CaseBody({ c, onBack }: { c: FraudCase; onBack: () => void }) {
                 <Icon name="sparkle" size={12} /> Written by AI from {usedSources.size} of {SOURCES.length} systems · model confidence {Math.round(confidence * 100)}%{lowConf ? ' (low)' : ''}. Check the evidence before you decide.
                 {feedback && <span className="fb-note"> {feedback === 'correct' ? 'You rated this summary helpful.' : 'You flagged this summary for review.'}</span>}
               </p>
-              <FeedbackGroup copyText={c.glance} onRated={rt => setFeedback(rt === 'up' ? 'correct' : 'incorrect')} />
+              {!(lowConf && !showLowConf) && <FeedbackGroup copyText={c.glance} onRated={rt => setFeedback(rt === null ? null : rt === 'up' ? 'correct' : 'incorrect')} />}
             </div>
           </div>
         </AgenticCard>

@@ -85,7 +85,7 @@ export function AgenticIcon({ size = 28 }: { size?: number }) {
 // ---------- Human feedback (SLDS 2 agentic pattern) ----------
 const REASONS = ['Inaccurate', 'Incomplete', 'Biased, toxic, or harmful', 'Inappropriate tone or style', 'Other']
 
-export function FeedbackGroup({ copyText, onRated }: { copyText: string; onRated?: (rating: 'up' | 'down', detail?: string) => void }) {
+export function FeedbackGroup({ copyText, onRated }: { copyText: string; onRated?: (rating: 'up' | 'down' | null, detail?: string) => void }) {
   const toast = useToast()
   const [rating, setRating] = useState<null | 'up' | 'down'>(null)
   const [open, setOpen] = useState(false)
@@ -102,10 +102,15 @@ export function FeedbackGroup({ copyText, onRated }: { copyText: string; onRated
   }, [open])
 
   const up = () => {
-    if (rating === 'up') { setRating(null); return }
+    if (rating === 'up') { setRating(null); onRated?.(null); return }
     setRating('up'); setOpen(false); onRated?.('up'); toast('success', 'Thanks for your feedback.')
   }
-  const down = () => { if (rating === 'down') { setRating(null); return } setOpen(o => !o) }
+  // Opening "Why wasn't it helpful?" withdraws any earlier 👍, so the card never says both.
+  const down = () => {
+    if (rating === 'down') { setRating(null); onRated?.(null); return }
+    if (rating === 'up') { setRating(null); onRated?.(null) }
+    setOpen(o => !o)
+  }
   const submit = () => {
     setRating('down'); setOpen(false)
     onRated?.('down', [...picked].join(', ') + (more.trim() ? ` · ${more.trim()}` : ''))

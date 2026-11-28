@@ -662,6 +662,10 @@ A first try used a flat bar; feedback ("I thought we had a risk score like a cre
 
 **Adjust score still works** (the name from round 17, not "Edit"): untick a factor and the score, band, recommendation, SLA, marker and the sum all update, with "Model score 86, adjusted by you (−34)".
 
+**AI feedback fixes:** choosing 👎 after 👍 now withdraws the 👍, so the card never says "You rated this summary helpful" while "Why wasn't it helpful?" is open. When the summary is hidden for low confidence, 👍 👎 are hidden too: you can't rate what you haven't seen.
+
+![AI feedback: why wasn't it helpful](round-29-ai-feedback.png)
+
 ![Risk score card](round-29-risk-score.png)
 
 ![AI summary with its own confidence and feedback](round-29-ai-summary.png)
