@@ -79,7 +79,7 @@ export default function App() {
             <ul>
               <li className={`slds-nav-vertical__item ${route.view === 'observability' ? 'slds-is-active' : ''}`}>
                 <a href="#observability" className="slds-nav-vertical__action" aria-current={route.view === 'observability' ? 'page' : undefined}>
-                  <Icon d="M2 10h3l2-5 3 10 2-6 2 3h4" stroke />Observability
+                  <Icon d="M2 10h3l2-5 3 10 2-6 2 3h4" stroke />Team &amp; SLA
                   {breachedN > 0 && <span className="slds-badge slds-col_bump-left fs-count fs-count-bad" title={`${breachedN} cases breached SLA`}>{breachedN}</span>}
                 </a>
               </li>
@@ -100,7 +100,7 @@ export default function App() {
         </nav>
         <div className="nav-foot">
           <DemoSwitches />
-          <LayoutSwitch />
+          {route.view === 'case' && <LayoutSwitch />}
           <RadioButtonGroup name="theme" legend="Theme" size="small" value={theme} onChange={setTheme}
             options={(['light', 'system', 'dark'] as Theme[]).map(t => ({ value: t, label: t[0].toUpperCase() + t.slice(1) }))} />
           <p className="muted small">Synthetic demo data.<br />No real customers or cases.</p>
@@ -125,7 +125,7 @@ function LayoutSwitch() {
   const { variant, setVariant } = useVariant()
   return (
     <div className="fs-layout-switch">
-      <span className="kpi-label">Layout</span>
+      <span className="kpi-label">Case layout</span>
       <RadioButtonGroup name="layout" legend="Layout version" size="small" value={variant} onChange={setVariant}
         options={[{ value: 'A' as const, label: 'A · Current' }, { value: 'B' as const, label: 'B · Integrated' }]} />
     </div>

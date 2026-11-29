@@ -99,7 +99,7 @@ export function Observability({ onOpen }: { onOpen: (id: string) => void }) {
 
   return (
     <div className="stack">
-      <PageHeader icon="dashboard" label="Team lead" title="Observability"
+      <PageHeader icon="dashboard" label="Team lead" title="Team &amp; SLA"
         meta={<><span className="fs-live"><i />Live</span> · Updated {fmtDateTime(NOW)} UTC · {OPEN_CASES.length} open cases · {SPECIALISTS.length} specialists · Synthetic data</>} />
 
       {breached.length > 0 && (

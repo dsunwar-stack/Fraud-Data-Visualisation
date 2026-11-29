@@ -39,6 +39,7 @@ All data is synthetic. Feedback is from the product designer reviewing the dashb
 | [27](#round-27-edge-cases-and-failures) | "What if the graph or the AI fails?" … "Edge cases" | AI unavailable, low-confidence summary, borderline score, someone else viewing, capacity warning on bulk assign; demo switches | [`round-27`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-27) |
 | [28](#round-28-compared-with-usual-so-nobody-does-the-maths) | "Calculation should be there, right?" … "Build 1–4 in layout B" | Compared-with-usual column ("23× usual"), why each row is flagged, biggest changes first, blanks explained | [`round-28`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-28) |
 | [29](#round-29-the-score-and-its-thresholds-in-one-place) | "This needs improvement… the 0 value, don't know what that is" … "threshold, and what the AI shows" | Risk score card: credit-score style dial with the thresholds as its zones, how it adds up, thresholds table one click away; AI labels, confidence and feedback moved to the AI summary | [`round-29`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-29) |
+| [30](#round-30-team--sla) | "What to call it… the title is Observability" … "layout Current and Integrated are there too" | Team lead page renamed **Team & SLA**; the A/B layout switch shows only on a case, where it applies | [`round-30`](https://github.com/dsunwar-stack/Fraud-Data-Visualisation/tree/round-30) |
 
 To run any round locally:
 
@@ -669,6 +670,15 @@ A first try used a flat bar; feedback ("I thought we had a risk score like a cre
 ![Risk score card](round-29-risk-score.png)
 
 ![AI summary with its own confidence and feedback](round-29-ai-summary.png)
+
+---
+
+## Round 30: Team & SLA
+
+> **Feedback:** "What to call the team lead observability? The title is Observability, should be something else. And the layout, Current and Integrated, are there too."
+
+- The team lead page is now **Team & SLA** in the sidebar and page header. "Observability" is the discipline; a team lead looks for their team and their SLA.
+- The **Case layout** switch (A · Current / B · Integrated) now shows only when a case is open. It never changed any other page, so showing it everywhere was confusing.
 
 ---
 
