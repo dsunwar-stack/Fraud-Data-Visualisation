@@ -1,5 +1,15 @@
 # Fraud Signal
 
+## Open it without installing anything
+
+Download one of these and double-click it. Everything is in the one file, and it works offline:
+
+- [`standalone/fraud-signal-layout-a.html`](standalone/fraud-signal-layout-a.html): layout A (Current)
+- [`standalone/fraud-signal-layout-b.html`](standalone/fraud-signal-layout-b.html): layout B (Integrated)
+
+You can switch between A and B in the sidebar of either file. (The `index.html` in the repository root is only the build entry point, so it is blank on its own.)
+
+
 A fraud observability dashboard concept. It shows what is happening across fraud alerts, then lets an analyst open a single case and see the evidence behind an AI-generated risk summary.
 
 **Live demo:** https://dsunwar-stack.github.io/Fraud-Data-Visualisation/
