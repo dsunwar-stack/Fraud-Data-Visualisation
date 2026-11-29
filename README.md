@@ -38,7 +38,7 @@ All data is synthetic and generated in the browser from a fixed seed. No real cu
 - **Overview:** alert volume, risk spread and SLA for the queue.
 - **Case queue:** every open case, filterable and sortable.
 - **Case:** one view of the customer across 5 systems, with the AI summary, evidence and decision.
-- **Team lead › Observability:** SLA breaches and why, assign and reassign cases, team workload, system health and AI agreement (round 21).
+- **Team lead › Team & SLA** (an observability screen): SLA breaches and why, assign and reassign cases, team workload, system health and AI agreement (round 21).
 
 ## Layout versions
 

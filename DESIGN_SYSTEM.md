@@ -194,7 +194,7 @@ Bring data from every platform into **one card grouped by the specialist's quest
 - **One record, no contradictions.** The AI summary, factor details and findings are written from the same figures the Evidence card shows. Every Unusual row is backed by a risk factor; every finding has **See in Evidence: <row>**, which scrolls to and highlights the row.
 - Show the **platforms strip** (each source with "N unusual", "checked" or "degraded") so the aggregation is visible.
 
-## Observability (team lead)
+## Team & SLA (team lead observability)
 
 - Lead with **what needs action**: an error notification for SLA breaches, a warning for degraded systems, each with a link to the affected cases.
 - Every late case shows **why** (a cause badge with an ⓘ saying what to do) and **one obvious action** (Assign / Reassign to the suggested specialist).
