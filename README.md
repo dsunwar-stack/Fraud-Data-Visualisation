@@ -14,7 +14,7 @@ You can switch between A and B in the sidebar of either prototype file. The desi
 
 A fraud observability dashboard concept. It shows what is happening across fraud alerts, then lets an analyst open a single case and see the evidence behind an AI-generated risk summary.
 
-**Live demo:** https://dsunwar-stack.github.io/Fraud-Data-Visualisation/
+**Live demo:** https://dsunwar-stack.github.io/Fraud-Data-Visualisation/ (works once GitHub Pages is switched on: Settings › Pages › Source: GitHub Actions; until then, use the files in `standalone/`)
 
 All data is synthetic and generated in the browser from a fixed seed. No real customers, cases or institutions appear in this project.
 
@@ -24,7 +24,7 @@ All data is synthetic and generated in the browser from a fixed seed. No real cu
 | --- | --- |
 | **Overview** | Alert volume per hour by risk band, risk score distribution with the auto-decline line, top risk factors, cases by type, data source health, and high-risk cases closest to their SLA. |
 | **Case queue** | Every case in a searchable, sortable table, with a risk score marker (band pill, number and bar) in each row. |
-| **Case investigation** | At a glance summary, Risk Hub (score per fraud type), AI fraud summary with score breakdown, findings with Examine and Mitigate, source evidence, decision panel, investigation note, full customer profile and timeline. |
+| **Case investigation** | At a glance summary, Risk Hub (score per fraud type), AI summary (with its confidence and 👍 👎 feedback), Risk score card (score and thresholds in one dial in layout B, one bar in layout A, and how the score adds up), findings with Examine and Mitigate, source evidence, decision panel, investigation note, full customer profile and timeline. |
 
 ### Filters and toggles
 
@@ -62,12 +62,12 @@ See the [design history and feedback log](docs/versions/README.md) for every rou
 These come from user research on an earlier LLM fraud summary concept:
 
 1. **Exact figures, not vague terms.** Each factor gives a count and a time window ("2 indirect matches in the last 15 days"), never "recent" or "longstanding".
-2. **Explain the score.** The *How the score is built* bar shows the baseline plus the points each factor adds, against the band thresholds (low 0–39, medium 40–69, high 70–100).
-3. **Evidence in one place.** Source evidence tabs show the raw signals from each data source, so analysts don't need to switch between systems.
-4. **Analyst control.** *Edit* (rather than "Manual adjustment") lets the analyst exclude a factor and see the adjusted score. *Mitigate* moves a finding to the Mitigation column, and *This is correct* records feedback on the AI summary.
+2. **Explain the score.** The Risk score card shows the score against the band thresholds (low 0–39 accept, medium 40–69 refer, high 70–100 decline; auto-decline at 85+) and how it adds up: a baseline plus the points each factor adds.
+3. **Evidence in one place.** In layout B, one Evidence card groups the data from all five systems by question (money, behaviour, account changes, identity), each figure compared with the customer's usual (e.g. "23× usual") and with the reason it's flagged.
+4. **Analyst control.** *Adjust score* (rather than "Manual adjustment") lets the analyst exclude a factor they've ruled out and see the adjusted score, band and recommendation; large changes go for a second review. *Mitigate* moves a finding to the Mitigation column, and 👍 👎 with a reason records feedback on the AI summary.
 5. **Every decision has a recorded reason.** Recording an outcome needs a reason code and a written explanation. Overriding the recommendation is flagged, and the decision, reason and investigation note stay visible on the case and in its timeline.
-7. **The specialist decides, not the AI.** The AI summarises the evidence. The recommendation comes from the risk score, and the specialist makes the final call.
-6. **Colour carries meaning.** Decline is red, refer is amber and accept is green, and risk markers appear inside tables.
+6. **The specialist decides, not the AI.** The AI summarises the evidence. The score and recommendation come from the fraud scoring system, and the specialist makes the final call. If the AI is down or unsure, the score and evidence still work.
+7. **Colour carries meaning, not instructions.** Risk is shown in red, amber and green labels and markers; the decision buttons stay neutral with one primary action, so colour never nudges the decision.
 
 ## Run locally
 
